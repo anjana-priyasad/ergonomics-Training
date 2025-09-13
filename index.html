@@ -1,0 +1,629 @@
+<!-- Chosen Palette: Calm & Reassuring -->
+<!-- Application Structure Plan: The SPA is structured as a top-down narrative dashboard. It starts with a high-level problem statement (The Challenge), then allows users to interactively explore the specific risks in the core process (Process & Risks). Next, it presents the data-driven solution and its measured impact (Training Intervention & Impact). Finally, it details the long-term sustainability model (Train the Trainer). This thematic flow was chosen over a linear report structure to allow users to digest the project's logic and results in distinct, interactive stages, enhancing understanding and engagement. -->
+<!-- Visualization & Content Choices: 
+- Key Stats (The Challenge): Goal: Inform. Method: Large HTML text. Interaction: None. Justification: Immediately grabs attention and establishes the problem's scale.
+- Process Flowchart (Process & Risks): Goal: Organize/Inform. Method: HTML/CSS Flexbox diagram. Interaction: Click to reveal risk details. Justification: Interactively connects each process step to its specific ergonomic hazard without cluttering the main view. Confirms NO SVG/Mermaid.
+- Training Impact Chart (Training Intervention): Goal: Compare. Method: Chart.js Bar Chart. Interaction: Hover tooltips, toggle between Pre/Post/Comparison views. Justification: The most effective way to visually demonstrate the dramatic improvement in student knowledge after the training.
+- Trainer Selection Chart (Train the Trainer): Goal: Organize/Inform. Method: Chart.js Donut Chart. Interaction: Hover tooltips. Justification: Clearly and simply communicates the composition of the selection criteria, showing a balanced evaluation process.
+-->
+<!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Report: Ergonomic Safety Program</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #F8F9FA;
+            color: #343A40;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px;
+            max-height: 400px;
+        }
+        @media (max-width: 768px) {
+            .chart-container {
+                height: 300px;
+            }
+        }
+        .nav-link {
+            transition: color 0.3s, border-color 0.3s;
+        }
+        .nav-link.active {
+            color: #4A90E2;
+            border-bottom-color: #4A90E2;
+        }
+        .process-step {
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .process-step:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -2px rgba(0,0,0,0.05);
+        }
+        .process-step.active {
+            border-color: #4A90E2;
+            box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.5);
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <header class="bg-white/80 backdrop-blur-md sticky top-0 z-50 shadow-sm">
+        <nav class="container mx-auto px-6 py-3 flex justify-between items-center">
+            <h1 class="text-xl font-bold text-gray-800">Ergonomics Project Dashboard</h1>
+            <ul class="flex space-x-6 text-sm font-medium text-gray-600">
+                <li><a href="#challenge" class="nav-link pb-1 border-b-2 border-transparent hover:text-[#4A90E2]">The Challenge</a></li>
+                <li><a href="#process" class="nav-link pb-1 border-b-2 border-transparent hover:text-[#4A90E2]">The Process</a></li>
+                <li><a href="#impact" class="nav-link pb-1 border-b-2 border-transparent hover:text-[#4A90E2]">Training Impact</a></li>
+                <li><a href="#sustainability" class="nav-link pb-1 border-b-2 border-transparent hover:text-[#4A90E2]">Sustainability</a></li>
+                <li><a href="#certificate" class="nav-link pb-1 border-b-2 border-transparent hover:text-[#4A90E2]">Certificate</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="container mx-auto p-6 md:p-8">
+
+        <section id="challenge" class="py-16 text-center">
+            <h2 class="text-4xl font-extrabold mb-4 text-gray-900">Closing the Ergonomic Safety Gap</h2>
+            <p class="max-w-3xl mx-auto text-lg text-gray-700 mb-10">
+                The Sabaragamuwa University's paper recycling plant relies on manual machinery operated by second-year students. This report details an initiative to mitigate significant musculoskeletal injury risks by implementing a structured ergonomic training and certification program.
+            </p>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="bg-white p-6 rounded-lg shadow-lg border-t-4 border-[#E85D75]">
+                    <p class="text-5xl font-bold text-[#E85D75]">90%</p>
+                    <p class="mt-2 font-semibold text-gray-800">Students Without Prior Training</p>
+                    <p class="text-sm text-gray-600 mt-1">Incoming operators lacked formal education in safe manual handling techniques.</p>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-lg border-t-4 border-[#F5A623]">
+                    <p class="text-5xl font-bold text-[#F5A623]">100%</p>
+                    <p class="mt-2 font-semibold text-gray-800">Manually Operated Machinery</p>
+                    <p class="text-sm text-gray-600 mt-1">Every stage of the recycling process involves direct physical interaction and handling.</p>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-lg border-t-4 border-[#4A90E2]">
+                    <p class="text-5xl font-bold text-[#4A90E2]">75+</p>
+                    <p class="mt-2 font-semibold text-gray-800">Required Certification Score</p>
+                    <p class="text-sm text-gray-600 mt-1">A measurable benchmark ensures all operators meet a required level of safety knowledge.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="process" class="py-16">
+            <h2 class="text-3xl font-bold text-center mb-4 text-gray-900">Interactive Process & Risk Analysis</h2>
+            <p class="text-center text-gray-700 mb-10 max-w-3xl mx-auto">The paper recycling workflow consists of five key manual stages. Click on each step below to view the specific ergonomic risks associated with its operation.</p>
+            <div class="flex flex-col md:flex-row items-center justify-center space-y-4 md:space-y-0 md:space-x-4 mb-8">
+                <div id="step-1" class="process-step bg-white p-4 rounded-lg shadow-md border-2 border-transparent w-full md:w-52 text-center">
+                    <span class="text-2xl font-bold text-gray-400">1</span>
+                    <h3 class="font-bold text-lg text-gray-800">Pulping</h3>
+                </div>
+                <div class="text-2xl text-gray-400 font-light">→</div>
+                <div id="step-2" class="process-step bg-white p-4 rounded-lg shadow-md border-2 border-transparent w-full md:w-52 text-center">
+                    <span class="text-2xl font-bold text-gray-400">2</span>
+                    <h3 class="font-bold text-lg text-gray-800">Molding</h3>
+                </div>
+                <div class="text-2xl text-gray-400 font-light">→</div>
+                <div id="step-3" class="process-step bg-white p-4 rounded-lg shadow-md border-2 border-transparent w-full md:w-52 text-center">
+                    <span class="text-2xl font-bold text-gray-400">3</span>
+                    <h3 class="font-bold text-lg text-gray-800">Pressing</h3>
+                </div>
+                <div class="text-2xl text-gray-400 font-light">→</div>
+                <div id="step-4" class="process-step bg-white p-4 rounded-lg shadow-md border-2 border-transparent w-full md:w-52 text-center">
+                    <span class="text-2xl font-bold text-gray-400">4</span>
+                    <h3 class="font-bold text-lg text-gray-800">Rolling</h3>
+                </div>
+                 <div class="text-2xl text-gray-400 font-light">→</div>
+                <div id="step-5" class="process-step bg-white p-4 rounded-lg shadow-md border-2 border-transparent w-full md:w-52 text-center">
+                    <span class="text-2xl font-bold text-gray-400">5</span>
+                    <h3 class="font-bold text-lg text-gray-800">Drying</h3>
+                </div>
+            </div>
+            <div id="risk-details" class="bg-white p-8 rounded-lg shadow-lg mt-8 min-h-[150px] flex items-center justify-center transition-opacity duration-300">
+                <p class="text-gray-500">Select a process step to see the associated risks.</p>
+            </div>
+        </section>
+
+        <section id="impact" class="py-16 bg-white rounded-lg shadow-xl">
+            <h2 class="text-3xl font-bold text-center mb-4 text-gray-900">Measuring Training Effectiveness</h2>
+            <p class="text-center text-gray-700 mb-10 max-w-3xl mx-auto">To validate the program's success, students were assessed before and after the training module. The actual results from the assessments show a dramatic improvement, with the average score jumping from <strong>38.6 / 100</strong> to <strong>92.5 / 100</strong> post-training.</p>
+            <div class="w-full px-4">
+                <div class="text-center mb-6">
+                    <div class="inline-flex rounded-md shadow-sm" role="group">
+                        <button type="button" id="btn-pre" class="px-4 py-2 text-sm font-medium text-gray-900 bg-white border border-gray-200 rounded-l-lg hover:bg-gray-100 focus:z-10 focus:ring-2 focus:ring-[#4A90E2]">Pre-Training</button>
+                        <button type="button" id="btn-post" class="px-4 py-2 text-sm font-medium text-gray-900 bg-white border-t border-b border-gray-200 hover:bg-gray-100 focus:z-10 focus:ring-2 focus:ring-[#4A90E2]">Post-Training</button>
+                        <button type="button" id="btn-comp" class="px-4 py-2 text-sm font-medium text-white bg-[#4A90E2] border border-[#4A90E2] rounded-r-md hover:bg-blue-600 focus:z-10 focus:ring-2 focus:ring-[#4A90E2]">Comparison</button>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <canvas id="trainingImpactChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <section id="sustainability" class="py-16">
+             <h2 class="text-3xl font-bold text-center mb-4 text-gray-900">Building a Sustainable Safety Culture</h2>
+             <p class="text-center text-gray-700 mb-10 max-w-3xl mx-auto">A "Train the Trainer" model ensures the program's continuity. A top-performing third-year student is selected annually to mentor the next class, embedding safety leadership within the student body.</p>
+             <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+                <div class="bg-white p-8 rounded-lg shadow-lg">
+                    <h3 class="font-bold text-xl text-gray-800 mb-4">Trainer Selection Methodology</h3>
+                    <p class="text-gray-600 mb-4">The selection of the next student trainer is not based on a single metric. It is a holistic evaluation designed to identify a candidate with strong practical skills, proactive safety awareness, and solid theoretical knowledge. The criteria are weighted as shown.</p>
+                    <ul class="space-y-3 text-gray-700">
+                        <li class="flex items-center"><span class="w-3 h-3 rounded-full bg-[#4A90E2] mr-3"></span><strong>40% - On-the-Job Observation:</strong> Assesses practical application of safe postures.</li>
+                        <li class="flex items-center"><span class="w-3 h-3 rounded-full bg-[#50E3C2] mr-3"></span><strong>30% - Hazard Identification:</strong> Measures proactive engagement in plant safety.</li>
+                        <li class="flex items-center"><span class="w-3 h-3 rounded-full bg-[#F5A623] mr-3"></span><strong>30% - Final Assessment Score:</strong> Confirms mastery of ergonomic theory.</li>
+                    </ul>
+                </div>
+                <div>
+                     <div class="chart-container">
+                        <canvas id="trainerSelectionChart"></canvas>
+                    </div>
+                </div>
+             </div>
+        </section>
+
+        <section id="certificate" class="py-16">
+            <h2 class="text-3xl font-bold text-center mb-4 text-gray-900">Generate Your Certificate</h2>
+            <p class="text-center text-gray-700 mb-10 max-w-3xl mx-auto">If you have successfully completed the second-year paper recycling plant operations training, please enter your full name as registered to generate your official certificate of completion.</p>
+            <div class="max-w-xl mx-auto bg-white p-8 rounded-lg shadow-lg">
+                <div class="space-y-4">
+                    <div>
+                        <label for="studentName" class="block text-sm font-medium text-gray-700">Student's Full Name</label>
+                        <input type="text" id="studentName" placeholder="e.g., A. B. C. Perera" class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm">
+                        <p id="validation-message" class="text-red-500 text-sm mt-1 h-4"></p>
+                    </div>
+                    <button id="generate-cert-btn" class="w-full bg-[#4A90E2] text-white font-bold py-2 px-4 rounded-md hover:bg-blue-600 transition duration-300">
+                        Generate Certificate
+                    </button>
+                </div>
+            </div>
+
+            <div id="certificate-display" class="mt-12 hidden">
+                <div id="certificate-preview" class="max-w-4xl mx-auto bg-white border-8 border-gray-300 p-10" style="border-color: #D1E5F1;">
+                    <div class="text-center border-b-2 pb-4" style="border-color: #4A90E2;">
+                        <h1 class="text-4xl font-bold text-gray-800">Sabaragamuwa University of Sri Lanka</h1>
+                        <p class="text-lg text-gray-600">Faculty of Management Studies</p>
+                    </div>
+                    <div class="my-8 text-center">
+                        <p class="text-2xl font-semibold text-gray-700 mb-4">CERTIFICATE OF COMPLETION</p>
+                        <p class="text-lg text-gray-600">This certificate is proudly presented to</p>
+                        <p id="cert-student-name" class="text-4xl font-extrabold my-4" style="color: #4A90E2;">Student Name</p>
+                        <p id="cert-student-id" class="text-md font-mono text-gray-500 mb-4">ID: RPW00</p>
+                        <p class="text-lg text-gray-600">for successfully completing the</p>
+                        <p class="text-xl font-bold text-gray-800 mt-2">Ergonomic Safety & Operations Training Program</p>
+                        <p class="text-md text-gray-600">for the University Paper Recycling Plant (2nd Year).</p>
+                    </div>
+                     <div class="text-center bg-gray-100 p-4 rounded-lg">
+                        <p class="font-bold text-gray-800">Personal Achievement</p>
+                        <p class="text-gray-600">Proactively identified <span id="cert-hazard-count" class="font-bold text-xl text-green-600">0</span> hazards in the plant.</p>
+                        <p id="cert-recognition" class="text-sm font-semibold text-amber-600 mt-1"></p>
+                    </div>
+                    <div class="flex justify-between items-center mt-8 pt-4 border-t" style="border-color: #D1E5F1;">
+                        <div>
+                            <p id="cert-date" class="text-sm text-gray-600">Date: September 13, 2025</p>
+                        </div>
+                        <div class="text-center">
+                            <p class="text-md font-bold text-gray-700">_________________________</p>
+                            <p class="text-sm text-gray-600">Project Coordinator</p>
+                        </div>
+                    </div>
+                </div>
+                 <div class="text-center mt-6">
+                    <button id="download-cert-btn" class="bg-green-600 text-white font-bold py-2 px-6 rounded-md hover:bg-green-700 transition duration-300">
+                        Download Certificate as Image
+                    </button>
+                </div>
+            </div>
+            
+            <div id="hazard-report-display" class="mt-12 hidden">
+                <div class="max-w-4xl mx-auto bg-white p-8 rounded-lg shadow-lg">
+                    <h3 class="text-2xl font-bold text-gray-900 mb-2">Detailed Hazard Identification Report</h3>
+                    <p class="text-gray-600 mb-4">For: <span id="report-student-name" class="font-semibold"></span></p>
+                    <div class="border-t pt-4">
+                         <p class="font-semibold text-gray-800 mb-2">Total Hazards Identified: <span id="report-hazard-count" class="font-bold text-blue-600"></span></p>
+                         <ol id="hazard-list" class="list-decimal list-inside space-y-3 text-gray-700">
+                            
+                         </ol>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+    
+    <footer class="text-center py-8 bg-gray-200 mt-12">
+        <p class="text-gray-600">Health & Safety Diploma Final Project | Sabaragamuwa University of Sri Lanka</p>
+    </footer>
+
+<script>
+    const riskData = {
+        'step-1': {
+            title: 'Pulping Stage Risks',
+            description: 'This initial stage requires loading waste paper into a water tank. Key ergonomic risks include <strong>lumbar (lower back) strain</strong> from improper lifting and carrying techniques, and <strong>awkward postures</strong> like deep bending and twisting while handling bulky materials.'
+        },
+        'step-2': {
+            title: 'Molding Stage Risks',
+            description: 'Workers scoop wet pulp and place it into molds. This involves highly repetitive motions of the arms and shoulders, leading to a risk of <strong>Repetitive Strain Injury (RSI)</strong>. Reaching into the molds can also cause <strong>shoulder and wrist strain</strong>.'
+        },
+        'step-3': {
+            title: 'Pressing Stage Risks',
+            description: 'A manual press is used to remove excess water. This requires significant force application. Improper body mechanics, such as pushing with the back instead of the legs, can lead to <strong>acute back injury and shoulder strain</strong>.'
+        },
+        'step-4': {
+            title: 'Rolling Stage Risks',
+            description: 'The damp paper is fed through a manual roller for further water removal and smoothing. This involves forceful pushing and pulling motions, which can strain the <strong>back, shoulders, and pectoral muscles</strong> if not performed with a stable, ergonomic posture.'
+        },
+        'step-5': {
+            title: 'Drying Stage Risks',
+            description: 'Finished sheets are carried and placed onto drying racks. This involves <strong>lifting and carrying</strong> (risk of back strain) and frequent <strong>overhead reaching</strong>, which can lead to shoulder impingement and muscle fatigue over time.'
+        }
+    };
+
+    const processSteps = document.querySelectorAll('.process-step');
+    const riskDetailsContainer = document.getElementById('risk-details');
+
+    processSteps.forEach(step => {
+        step.addEventListener('click', () => {
+            processSteps.forEach(s => s.classList.remove('active'));
+            step.classList.add('active');
+            
+            const stepId = step.id;
+            const data = riskData[stepId];
+            
+            riskDetailsContainer.style.opacity = 0;
+            setTimeout(() => {
+                riskDetailsContainer.innerHTML = `
+                    <div class="text-left w-full">
+                         <h3 class="text-xl font-bold text-gray-900 mb-2">${data.title}</h3>
+                         <p class="text-gray-700">${data.description}</p>
+                    </div>`;
+                riskDetailsContainer.style.opacity = 1;
+            }, 200);
+        });
+    });
+
+    const preTrainingData = [21.4, 42.9, 28.6, 7.1];
+    const postTrainingData = [0, 0, 0, 100];
+    const trainingLabels = ['0-25 Score', '26-50 Score', '51-75 Score', '76-100 Score'];
+
+    const trainingImpactCtx = document.getElementById('trainingImpactChart').getContext('2d');
+    const trainingImpactChart = new Chart(trainingImpactCtx, {
+        type: 'bar',
+        data: {
+            labels: trainingLabels,
+            datasets: [{
+                label: 'Pre-Training Scores',
+                data: preTrainingData,
+                backgroundColor: '#E85D75',
+            }, {
+                label: 'Post-Training Scores',
+                data: postTrainingData,
+                backgroundColor: '#50E3C2',
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { position: 'top' },
+                tooltip: { callbacks: { title: (tooltipItems) => tooltipItems[0].label } },
+                title: { display: true, text: 'Student Assessment Score Distribution (%)' }
+            },
+            scales: {
+                y: { beginAtZero: true, title: { display: true, text: 'Percentage of Students' } },
+                x: { title: { display: true, text: 'Score Range' } }
+            }
+        }
+    });
+    
+    document.getElementById('btn-pre').addEventListener('click', () => {
+        trainingImpactChart.data.datasets = [{ label: 'Pre-Training Scores', data: preTrainingData, backgroundColor: '#E85D75' }];
+        trainingImpactChart.update();
+    });
+    document.getElementById('btn-post').addEventListener('click', () => {
+        trainingImpactChart.data.datasets = [{ label: 'Post-Training Scores', data: postTrainingData, backgroundColor: '#50E3C2' }];
+        trainingImpactChart.update();
+    });
+    document.getElementById('btn-comp').addEventListener('click', () => {
+        trainingImpactChart.data.datasets = [
+            { label: 'Pre-Training Scores', data: preTrainingData, backgroundColor: '#E85D75' },
+            { label: 'Post-Training Scores', data: postTrainingData, backgroundColor: '#50E3C2' }
+        ];
+        trainingImpactChart.update();
+    });
+
+
+    const trainerSelectionCtx = document.getElementById('trainerSelectionChart').getContext('2d');
+    new Chart(trainerSelectionCtx, {
+        type: 'doughnut',
+        data: {
+            labels: ['On-the-Job Observation', 'Hazard Identification', 'Final Assessment'],
+            datasets: [{
+                data: [40, 30, 30],
+                backgroundColor: ['#4A90E2', '#50E3C2', '#F5A623'],
+                hoverOffset: 4,
+                borderColor: '#F8F9FA',
+                borderWidth: 4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                tooltip: { callbacks: { 
+                    title: (tooltipItems) => tooltipItems[0].label,
+                    label: (context) => ` ${context.raw}%`
+                } },
+                title: { display: true, text: 'Trainer Selection Criteria Weighting' }
+            }
+        }
+    });
+
+    const sections = document.querySelectorAll('section');
+    const navLinks = document.querySelectorAll('.nav-link');
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                navLinks.forEach(link => {
+                    link.classList.toggle('active', link.getAttribute('href').substring(1) === entry.target.id);
+                });
+            }
+        });
+    }, { rootMargin: "-50% 0px -50% 0px" });
+
+    sections.forEach(section => observer.observe(section));
+
+
+    const studentData = [
+        { name: "Malka Perera", id: "RPW04", hazards: 17, recognition: "First Best Hazard Identifier" },
+        { name: "Devru Sankalpa", id: "RPW09", hazards: 14, recognition: null },
+        { name: "Milindi Vihara", id: "RPW14", hazards: 13, recognition: "Second Best Hazard Identifier" },
+        { name: "Nipun Sandesh", id: "RPW12", hazards: 12, recognition: null },
+        { name: "Madhushani Perera", id: "RPW08", hazards: 12, recognition: null },
+        { name: "Maleesha Sandaruwan", id: "RPW01", hazards: 11, recognition: null },
+        { name: "Harsha Liyanage", id: "RPW18", hazards: 8, recognition: null },
+        { name: "Sanduni Wijesuriya", id: "RPW13", hazards: 7, recognition: "Third Best Hazard Identifier" },
+        { name: "Tharushi Nawodya", id: "RPW15", hazards: 6, recognition: null },
+        { name: "Sachini Kavindi", id: "RPW02", hazards: 6, recognition: null },
+        { name: "Dilki Yasoba", id: "RPW05", hazards: 3, recognition: null },
+        { name: "Priyani Alwis", id: "RPW07", hazards: 1, recognition: null },
+        { name: "Chamath Sandaru", id: "RPW17", hazards: 1, recognition: null },
+        { name: "Supuni Kariyawasam", id: "RPW03", hazards: 1, recognition: null },
+        { name: "Harshana Maduwantha", id: "RPW06", hazards: 1, recognition: null },
+        { name: "Nimmi Himaya", id: "RPW10", hazards: 1, recognition: null },
+        { name: "Imasha Senadeera", id: "RPW16", hazards: 1, recognition: null },
+        { name: "Sudesh Madushanka", id: "RPW11", hazards: 1, recognition: null }
+    ];
+
+    const hazardDetails = {
+        "malka perera": [
+            { category: "Ergonomic", description: "Sustained awkward posture (deep bending) when loading paper into the pulping tank." },
+            { category: "Slip/Trip", description: "Water spillage around the pulping tank creating a slip hazard." },
+            { category: "Mechanical", description: "Unguarded rotating wheel on the side of the roller machine." },
+            { category: "Electrical", description: "Main electrical panel for roller is too close to potential water splash zones." },
+            { category: "Ergonomic", description: "Excessive force required to operate the manual pressing machine lever." },
+            { category: "Housekeeping", description: "Stacks of old paper blocking the walkway near the drying racks." },
+            { category: "Ergonomic", description: "Repetitive overhead reaching when placing final sheets on the top drying rack." },
+            { category: "Ergonomic", description: "Twisting of the torso while lifting wet pulp from tank to mold." },
+            { category: "Mechanical", description: "Pinch point between the roller and the machine frame." },
+            { category: "Ergonomic", description: "Lack of adjustable height for the molding station, forcing taller students to stoop." },
+            { category: "Slip/Trip", description: "Uneven concrete floor surface near the pressing machine." },
+            { category: "Ergonomic", description: "Carrying heavy molds with one hand, causing unbalanced load on the spine." },
+            { category: "Housekeeping", description: "Poor lighting in the corner where waste materials are stored." },
+            { category: "Mechanical", description: "No emergency stop button within immediate reach of the roller operator." },
+            { category: "Ergonomic", description: "Standing on an unstable makeshift step to operate the press machine." },
+            { category: "Ergonomic", description: "Wrist strain from scooping and spreading pulp in the molds." },
+            { category: "Electrical", description: "Frayed power cord on the motor attached to the roller." }
+        ],
+        "devru sankalpa": [
+            { category: "Ergonomic", description: "Deep bending posture while scooping paper from the collection bin." },
+            { category: "Mechanical", description: "Lack of a guard on the press machine's main lever mechanism." },
+            { category: "Slip/Trip", description: "Pulp residue on the floor creating a slippery surface." },
+            { category: "Ergonomic", description: "Forceful pushing motion on the roller machine without proper footing." },
+            { category: "Housekeeping", description: "Drying racks are placed too close together, impeding safe movement." },
+            { category: "Ergonomic", description: "Lifting heavy, water-logged molds from the tank." },
+            { category: "Ergonomic", description: "Shoulder strain from repetitive scooping action during molding." },
+            { category: "Electrical", description: "Uncovered junction box on the wall behind the roller machine." },
+            { category: "Ergonomic", description: "Prolonged standing on hard concrete floor without anti-fatigue mats." },
+            { category: "Mechanical", description: "Manual press handle has sharp edges without a proper grip." },
+            { category: "Ergonomic", description: "Carrying finished paper sheets in a way that obstructs vision." },
+            { category: "Slip/Trip", description: "Tools left on the floor near the molding station." },
+            { category: "Ergonomic", description: "Awkward wrist angles when feeding paper into the roller." },
+            { category: "Housekeeping", description: "Inadequate ventilation in the pulping area." }
+        ],
+        "milindi vihara": [
+            { category: "Ergonomic", description: "Bending at the waist instead of the knees to pick up paper." },
+            { category: "Slip/Trip", description: "Water leaking from the base of the pulping tank." },
+            { category: "Mechanical", description: "No clear markings for 'On'/'Off' on the roller machine controls." },
+            { category: "Ergonomic", description: "Overreaching across the molding tank to smooth out the pulp." },
+            { category: "Housekeeping", description: "Finished products stored in a disorganized manner." },
+            { category: "Ergonomic", description: "Pushing the press lever with back muscles instead of body weight and legs." },
+            { category: "Ergonomic", description: "High repetition of arm movements during the molding process." },
+            { category: "Mechanical", description: "The roller machine is noisy, potential long-term hearing hazard." },
+            { category: "Ergonomic", description: "Lack of handles on the pulp collection bin, making it difficult to move." },
+            { category: "Electrical", description: "Extension cord running across a main walkway." },
+            { category: "Ergonomic", description: "Static posture held for too long during the rolling process." },
+            { category: "Housekeeping", description: "Insufficient space to maneuver between machines safely." },
+            { category: "Ergonomic", description: "Carrying too many dried sheets at once, increasing load." }
+        ],
+        "nipun sandesh": [
+            { category: "Ergonomic", description: "Twisting spine while moving paper from bin to tank." },
+            { category: "Mechanical", description: "Press machine is not securely bolted to the floor, causing instability." },
+            { category: "Slip/Trip", description: "Loose paper scraps on the floor around the molding station." },
+            { category: "Ergonomic", description: "Applying downward pressure on the roller with bent wrists." },
+            { category: "Housekeeping", description: "No designated area for storing cleaning supplies." },
+            { category: "Ergonomic", description: "Lifting the heavy mold frame with a jerky motion." },
+            { category: "Mechanical", description: "Roller lacks a feeding guide, increasing risk of hand contact." },
+            { category: "Ergonomic", "description": "Shoulder abduction (raised arm) for extended periods during molding." },
+            { category: "Ergonomic", "description": "Foot pedal for press is at an awkward height." },
+            { category: "Housekeeping", "description": "Cobwebs and dust accumulated on machine motors, a potential fire hazard." },
+            { category: "Ergonomic", "description": "Holding a static stooped posture while waiting for paper to come through the roller." },
+            { category: "Electrical", "description": "No GFCI protection on outlets near the wet pulping area." }
+        ],
+         "madhushani perera": [
+            { category: "Ergonomic", description: "Sustained bending over the molding tank." },
+            { category: "Mechanical", description: "The large wheel on the roller moves unpredictably when stopping." },
+            { category: "Slip/Trip", description: "Wet patch consistently forming near the press machine exit." },
+            { category: "Ergonomic", description: "Using shoulders to apply force on the press, not body weight." },
+            { category: "Housekeeping", description: "Lack of clear signage for machine operation." },
+            { category: "Ergonomic", description: "Carrying the molding screen with arms extended, increasing strain." },
+            { category: "Mechanical", description: "No brake mechanism on the main roller." },
+            { category: "Ergonomic", "description": "Repetitive gripping of the scooping tool." },
+            { category: "Ergonomic", "description": "Neck bent forward for long periods during molding." },
+            { category: "Housekeeping", "description": "Inadequate disposal bin for rejected pulp." },
+            { category: "Ergonomic", "description": "Reaching too far to place paper on the center of the drying rack." },
+            { category: "Slip/Trip", "description": "Floor is not sloped towards a drain in the wet area." }
+        ],
+        "maleesha sandaruwan": [
+            { category: "Ergonomic", description: "Incorrect lifting of paper stacks (using back muscles)." },
+            { category: "Mechanical", description: "The press machine handle requires a very wide grip." },
+            { category: "Slip/Trip", description: "Build-up of wet pulp on the operator's footwear." },
+            { category: "Ergonomic", description: "Leaning forward to guide paper out of the roller." },
+            { category: "Housekeeping", description: "No first-aid kit visible in the plant." },
+            { category: "Ergonomic", description: "Awkward side-bending to scoop pulp from the bottom of the tank." },
+            { category: "Ergonomic", description: "Static muscle load on legs from prolonged standing." },
+            { category: "Mechanical", description: "The foot-step for the press is too narrow." },
+            { category: "Housekeeping", description: "No clear instructions posted for emergency shutdown." },
+            { category: "Ergonomic", description: "Gripping the roller feed table with significant force." },
+            { category: "Slip/Trip", description: "A power cord creates a trip hazard behind the roller." }
+        ],
+         "harsha liyanage": [
+            { category: "Ergonomic", description: "Bending to retrieve finished sheets from lower drying racks." },
+            { category: "Mechanical", description: "The molding screen frame has sharp, unfinished edges." },
+            { category: "Slip/Trip", description: "Occasional water splashes reaching the main walkway." },
+            { category: "Ergonomic", description: "Applying body weight to the press in an unbalanced way." },
+            { category: "Housekeeping", description: "No designated place for personal belongings (bags, bottles)." },
+            { category: "Ergonomic", description: "Lifting the mold out of the water with a twisting motion." },
+            { category: "Ergonomic", description: "Using thumb force to spread pulp, risking strain." },
+            { category: "Mechanical", description: "The roller continues to spin for a while after being switched off." }
+        ],
+        "sanduni wijesuriya": [
+            { category: "Ergonomic", description: "Overreaching for paper at the back of the collection bin." },
+            { category: "Mechanical", description: "The manual press requires two people for safe operation but is often used by one." },
+            { category: "Slip/Trip", description: "Condensation from the ceiling dripping onto the floor." },
+            { category: "Ergonomic", description: "Poor posture while feeding paper into the roller." },
+            { category: "Housekeeping", description: "Inadequate lighting over the molding tank." },
+            { category: "Ergonomic", description: "Carrying the wet mold at an awkward angle to avoid dripping." },
+            { category: "Ergonomic", description: "Repetitive wrist flexion and extension during molding." }
+        ],
+        "tharushi nawodya": [
+            { category: "Ergonomic", description: "Bending deeply into the paper collection bin." },
+            { category: "Mechanical", description: "The height of the press lever is not suitable for shorter users." },
+            { category: "Slip/Trip", description: "A small lip in the concrete floor that is a trip hazard." },
+            { category: "Ergonomic", description: "Applying uneven pressure on the roller feed." },
+            { category: "Housekeeping", description: "No clear waste disposal system for non-recyclable contaminants." },
+            { category: "Ergonomic", description: "Lifting and carrying the heavy mold frame." }
+        ],
+         "sachini kavindi": [
+            { category: "Ergonomic", description: "Prolonged stooping posture over the molding frame." },
+            { category: "Mechanical", description: "The roller's surface is uneven, requiring extra force to feed paper." },
+            { category: "Slip/Trip", description: "Wet floors due to splashing from the pulping tank." },
+            { category: "Ergonomic", description: "Pushing the press handle from an unstable position." },
+            { category: "Housekeeping", description: "No designated storage for the molding screens when not in use." },
+            { category: "Ergonomic", description: "Repetitive scooping motion from tank to mold." }
+        ],
+        "dilki yasoba": [
+            { category: "Ergonomic", description: "Awkward posture when reaching for controls on the roller." },
+            { category: "Slip/Trip", description: "Water spillage near the pulping area." },
+            { category: "Ergonomic", description: "Lifting the heavy pressing screen." }
+        ],
+        "priyani alwis": [{ category: "Slip/Trip", description: "Water consistently puddles near the main water tank, creating a slip risk." }],
+        "chamath sandaru": [{ category: "Ergonomic", description: "Using an unstable step to reach into the press machine." }],
+        "supuni kariyawasam": [{ category: "Mechanical", description: "The main roller lacks clear safety markings." }],
+        "harshana maduwantha": [{ category: "Housekeeping", description: "Walkway near drying racks is often cluttered." }],
+        "nimmi himaya": [{ category: "Ergonomic", description: "Repetitive wrist motion during the pulp molding stage." }],
+        "imasha senadeera": [{ category: "Slip/Trip", description: "Floor is slippery from fine pulp residue." }],
+        "sudesh madushanka": [{ category: "Ergonomic", description: "Incorrect posture when lifting paper from the collection bin." }]
+    };
+
+
+    const studentNameInput = document.getElementById('studentName');
+    const generateBtn = document.getElementById('generate-cert-btn');
+    const certDisplay = document.getElementById('certificate-display');
+    const certStudentName = document.getElementById('cert-student-name');
+    const certStudentId = document.getElementById('cert-student-id');
+    const certHazardCount = document.getElementById('cert-hazard-count');
+    const certRecognition = document.getElementById('cert-recognition');
+    const certDate = document.getElementById('cert-date');
+    const downloadBtn = document.getElementById('download-cert-btn');
+    const validationMessage = document.getElementById('validation-message');
+    
+    const hazardReportDisplay = document.getElementById('hazard-report-display');
+    const reportStudentName = document.getElementById('report-student-name');
+    const reportHazardCount = document.getElementById('report-hazard-count');
+    const hazardList = document.getElementById('hazard-list');
+
+
+    generateBtn.addEventListener('click', () => {
+        const inputName = studentNameInput.value.trim().toLowerCase();
+        
+        const foundStudent = studentData.find(student => student.name.toLowerCase() === inputName);
+
+        if (foundStudent) {
+            certStudentName.textContent = foundStudent.name;
+            certStudentId.textContent = `ID: ${foundStudent.id}`;
+            certHazardCount.textContent = foundStudent.hazards;
+
+            if (foundStudent.recognition) {
+                certRecognition.textContent = `Special Recognition: ${foundStudent.recognition}`;
+                certRecognition.classList.remove('hidden');
+            } else {
+                certRecognition.textContent = '';
+                certRecognition.classList.add('hidden');
+            }
+            
+            const today = new Date();
+            const options = { year: 'numeric', month: 'long', day: 'numeric' };
+            certDate.textContent = `Date: ${today.toLocaleDateString('en-US', options)}`;
+            
+            validationMessage.textContent = '';
+            certDisplay.classList.remove('hidden');
+
+            const details = hazardDetails[foundStudent.name.toLowerCase()];
+            if(details) {
+                reportStudentName.textContent = foundStudent.name;
+                reportHazardCount.textContent = foundStudent.hazards;
+                hazardList.innerHTML = '';
+                details.forEach(hazard => {
+                    const li = document.createElement('li');
+                    li.innerHTML = `<strong class="text-gray-900">${hazard.category}:</strong> ${hazard.description}`;
+                    hazardList.appendChild(li);
+                });
+                hazardReportDisplay.classList.remove('hidden');
+            }
+
+        } else {
+            validationMessage.textContent = 'Name not found. Please check the spelling and try again.';
+            certDisplay.classList.add('hidden');
+            hazardReportDisplay.classList.add('hidden');
+        }
+    });
+
+    downloadBtn.addEventListener('click', () => {
+        const certificate = document.getElementById('certificate-preview');
+        html2canvas(certificate, { scale: 2 }).then(canvas => {
+            const link = document.createElement('a');
+            const studentName = certStudentName.textContent.replace(/ /g, '_');
+            link.download = `Ergonomics_Certificate_${studentName}.png`;
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+        });
+    });
+
+</script>
+</body>
+</html>
+
